@@ -108,10 +108,10 @@ export class TransactionRepository {
       [transactionId]
     );
 
-    return result.rows.map((row) => ({
-      ...row,
-      amount: BigInt(row.amount),
-    }));
+    return result.rows.map((row: LedgerEntry) => {
+      const r = row as unknown as { amount: string };
+      return { ...row, amount: BigInt(r.amount) };
+    });
   }
 
   async getLedgerEntriesByAccount(
@@ -140,7 +140,14 @@ export class TransactionRepository {
       [accountId, limit, offset]
     );
 
-    return result.rows.map((row) => ({
+    type Row = {
+      id: string; transaction_id: string; account_id: string; entry_type: EntryType;
+      amount: string; created_at: Date;
+      t_id: string; t_idempotency_key: string; t_transaction_type: TransactionType;
+      t_status: TransactionStatus; t_amount: string; t_description: string | null;
+      t_metadata: unknown; t_created_at: Date; t_updated_at: Date;
+    };
+    return result.rows.map((row: Row) => ({
       entry: {
         id: row.id,
         transaction_id: row.transaction_id,
@@ -155,8 +162,8 @@ export class TransactionRepository {
         transaction_type: row.t_transaction_type,
         status: row.t_status,
         amount: BigInt(row.t_amount),
-        description: row.t_description,
-        metadata: row.t_metadata,
+        description: row.t_description ?? undefined,
+        metadata: row.t_metadata ?? undefined,
         created_at: row.t_created_at,
         updated_at: row.t_updated_at,
       },
