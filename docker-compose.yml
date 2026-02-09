@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: wallet-postgres
+    environment:
+      POSTGRES_DB: wallet_db
+      POSTGRES_USER: wallet_user
+      POSTGRES_PASSWORD: wallet_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./migrations/001_initial_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+      - ./seeds/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wallet_user -d wallet_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - wallet-network
+
+  # Wallet Service Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: wallet-service
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://wallet_user:wallet_pass@postgres:5432/wallet_db
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - wallet-network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  wallet-network:
+    driver: bridge

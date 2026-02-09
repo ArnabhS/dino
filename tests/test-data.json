@@ -1,0 +1,117 @@
+{
+  "_comment": "Test data for Internal Wallet Service. Account IDs match seeds/seed.sql.",
+  "baseUrl": "http://localhost:3000",
+  "accounts": {
+    "alice": {
+      "id": "750e8400-e29b-41d4-a716-446655440001",
+      "owner": "alice@example.com",
+      "asset": "Gold Coins",
+      "initialBalance": 1000
+    },
+    "bob": {
+      "id": "750e8400-e29b-41d4-a716-446655440002",
+      "owner": "bob@example.com",
+      "asset": "Gold Coins",
+      "initialBalance": 500
+    }
+  },
+  "endpoints": {
+    "health": {
+      "method": "GET",
+      "path": "/health",
+      "headers": {},
+      "body": null,
+      "description": "Service health check"
+    },
+    "getBalance": {
+      "method": "GET",
+      "path": "/api/v1/wallets/:accountId/balance",
+      "examplePath": "/api/v1/wallets/750e8400-e29b-41d4-a716-446655440001/balance",
+      "headers": {},
+      "description": "Get current balance for an account"
+    },
+    "getTransactions": {
+      "method": "GET",
+      "path": "/api/v1/wallets/:accountId/transactions",
+      "examplePath": "/api/v1/wallets/750e8400-e29b-41d4-a716-446655440001/transactions?limit=10&offset=0",
+      "queryParams": { "limit": 50, "offset": 0 },
+      "description": "Get transaction history for an account"
+    },
+    "topup": {
+      "method": "POST",
+      "path": "/api/v1/wallets/topup",
+      "requiredHeaders": ["Idempotency-Key", "Content-Type: application/json"],
+      "bodyExamples": [
+        {
+          "account_id": "750e8400-e29b-41d4-a716-446655440001",
+          "amount": 200,
+          "description": "Purchased 200 Gold Coins"
+        },
+        {
+          "account_id": "750e8400-e29b-41d4-a716-446655440002",
+          "amount": 500,
+          "description": "Bundle purchase"
+        }
+      ],
+      "idempotencyKeyExample": "topup-alice-20240209-001",
+      "description": "Credit user wallet from Treasury (purchase flow)"
+    },
+    "bonus": {
+      "method": "POST",
+      "path": "/api/v1/wallets/bonus",
+      "requiredHeaders": ["Idempotency-Key", "Content-Type: application/json"],
+      "bodyExamples": [
+        {
+          "account_id": "750e8400-e29b-41d4-a716-446655440001",
+          "amount": 50,
+          "description": "Referral bonus"
+        },
+        {
+          "account_id": "750e8400-e29b-41d4-a716-446655440001",
+          "amount": 100,
+          "description": "Daily login reward"
+        },
+        {
+          "account_id": "750e8400-e29b-41d4-a716-446655440002",
+          "amount": 25,
+          "description": "Signup bonus"
+        }
+      ],
+      "idempotencyKeyExample": "bonus-alice-referral-001",
+      "description": "Issue free credits from Treasury"
+    },
+    "spend": {
+      "method": "POST",
+      "path": "/api/v1/wallets/spend",
+      "requiredHeaders": ["Idempotency-Key", "Content-Type: application/json"],
+      "bodyExamples": [
+        {
+          "account_id": "750e8400-e29b-41d4-a716-446655440001",
+          "amount": 100,
+          "description": "Power-up purchase"
+        },
+        {
+          "account_id": "750e8400-e29b-41d4-a716-446655440001",
+          "amount": 250,
+          "description": "Premium skin"
+        },
+        {
+          "account_id": "750e8400-e29b-41d4-a716-446655440002",
+          "amount": 75,
+          "description": "In-game item"
+        }
+      ],
+      "idempotencyKeyExample": "spend-alice-item-42",
+      "description": "Debit user wallet, credit Revenue (in-app purchase)"
+    }
+  },
+  "curlExamples": {
+    "health": "curl -s http://localhost:3000/health | jq .",
+    "balanceAlice": "curl -s http://localhost:3000/api/v1/wallets/750e8400-e29b-41d4-a716-446655440001/balance | jq .",
+    "balanceBob": "curl -s http://localhost:3000/api/v1/wallets/750e8400-e29b-41d4-a716-446655440002/balance | jq .",
+    "topup": "curl -s -X POST http://localhost:3000/api/v1/wallets/topup -H 'Content-Type: application/json' -H 'Idempotency-Key: topup-alice-001' -d '{\"account_id\":\"750e8400-e29b-41d4-a716-446655440001\",\"amount\":200,\"description\":\"Purchase\"}' | jq .",
+    "bonus": "curl -s -X POST http://localhost:3000/api/v1/wallets/bonus -H 'Content-Type: application/json' -H 'Idempotency-Key: bonus-alice-001' -d '{\"account_id\":\"750e8400-e29b-41d4-a716-446655440001\",\"amount\":50,\"description\":\"Referral\"}' | jq .",
+    "spend": "curl -s -X POST http://localhost:3000/api/v1/wallets/spend -H 'Content-Type: application/json' -H 'Idempotency-Key: spend-alice-001' -d '{\"account_id\":\"750e8400-e29b-41d4-a716-446655440001\",\"amount\":100,\"description\":\"Power-up\"}' | jq .",
+    "transactions": "curl -s 'http://localhost:3000/api/v1/wallets/750e8400-e29b-41d4-a716-446655440001/transactions?limit=10' | jq ."
+  }
+}
